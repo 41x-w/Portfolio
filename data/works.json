@@ -1,6 +1,11 @@
 {
   "categories": [
     {
+      "id": "brand",
+      "name": "Branding",
+      "nameZh": "品牌設計"
+    },
+    {
       "id": "fashion",
       "name": "Fashion",
       "nameZh": "時裝攝影"
@@ -27,6 +32,23 @@
     }
   ],
   "works": [
+    {
+      "title": "海鮮水產 Logo",
+      "category": "brand",
+      "year": "2026",
+      "role": "Logo design, construction grid",
+      "client": "[公司名稱]",
+      "description": "一隻蝦捲成圓形，包住游向開口嘅魚，代表貨源齊全、新鮮流通。整個標誌由同一組黃金比例圓構成：蝦身沿主圓逐節收窄，觸鬚沿外圍 1.618 倍遞增嘅圓，魚身係兩個圓嘅交集。",
+      "cover": "/images/works/seafood-logo/logo.svg",
+      "loop": "",
+      "video": "",
+      "images": [
+        "/images/works/seafood-logo/logo.svg",
+        "/images/works/seafood-logo/construction.svg",
+        "/images/works/seafood-logo/mono.svg",
+        "/images/works/seafood-logo/dark.svg"
+      ]
+    },
     {
       "title": "Velvet Hour",
       "category": "fashion",

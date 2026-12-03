@@ -33,6 +33,8 @@
   /* grid: rows of random-sized tiles; the focused tile grows, the rest squeeze */
   function buildGrid() {
     const grid = $('#grid'), list = works.slice().sort(() => Math.random() - 0.5);
+    // the newest work (first in works.json) is always on screen, even when the phone shows only 12
+    const ni = list.indexOf(works[0]); if (ni >= 12) [list[ni], list[0]] = [list[0], list[ni]];
     grid.innerHTML = '';
     const rows = [], tiles = [];
     const counts = portrait.matches ? phoneRows(list.length) : desktopRows(list.length);
@@ -45,7 +47,8 @@
         t.base = 0.7 + Math.random() * 1.1; t.style.flexGrow = t.base; t.row = r; t.work = w;
         const [bg, fg] = pal(w.category);
         t.style.background = bg; t.style.color = fg;
-        t.innerHTML = `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
+        t.innerHTML = `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>` +
+          (/\.svg$/i.test(w.cover || '') ? `<img class="mark" src="${w.cover}" alt="">` : '');
         t.onpointerenter = (e) => e.pointerType === 'mouse' && focus(t);
         t.onclick = () => (isTouch && !t.classList.contains('on') ? focus(t) : openWork(w));
         r.appendChild(t); tiles.push(t);
@@ -84,8 +87,8 @@
   /* work page */
   const ov = $('#overlay');
   function openWork(w) {
-    $('#overlayInner').innerHTML = `<h2>${w.title}</h2><p>${[w.category, w.year, w.role].filter(Boolean).join(' · ')}<br>${w.description || ''}</p>` +
-      (w.images && w.images.length ? w.images : [w.cover]).map((s) => `<img src="${s}" alt="${w.title}" loading="lazy">`).join('');
+    $('#overlayInner').innerHTML = `<h2>${w.title}</h2><p>${[catZh(w.category), w.year, w.role].filter(Boolean).join(' · ')}<br>${w.description || ''}</p>` +
+      '<div class="gal">' + (w.images && w.images.length ? w.images : [w.cover]).map((s) => `<img src="${s}" alt="${w.title}" loading="lazy">`).join('') + '</div>';
     ov.classList.add('open'); ov.scrollTop = 0;
   }
   const closeWork = () => ov.classList.remove('open');
