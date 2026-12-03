@@ -47,7 +47,8 @@
         "/images/works/seafood-logo/construction.svg",
         "/images/works/seafood-logo/mono.svg",
         "/images/works/seafood-logo/dark.svg"
-      ]
+      ],
+      "tileImage": "/images/works/seafood-logo/construction.svg"
     },
     {
       "title": "Velvet Hour",

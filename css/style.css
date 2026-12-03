@@ -5,7 +5,7 @@ body{background:var(--bg);color:var(--fg);font-family:Inter,"Noto Sans TC",syste
 a{color:inherit;text-decoration:none}
 
 /* top bar */
-.nav{position:fixed;top:0;left:0;right:0;height:56px;z-index:70;display:flex;justify-content:space-between;align-items:center;padding:0 16px}
+.nav{position:fixed;top:0;left:0;right:0;height:56px;z-index:70;pointer-events:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px}
 .nav-name{font-weight:600;letter-spacing:.04em}
 .burger{width:44px;height:44px;border:0;background:none;cursor:pointer;position:relative}
 .burger span{position:absolute;left:10px;right:10px;height:1.5px;background:var(--fg);transition:transform .5s var(--ease),opacity .3s}
@@ -15,9 +15,9 @@ a{color:inherit;text-decoration:none}
 .burger.on span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 
 /* one-screen squeeze grid — pastel blocks like the demo */
-.grid{position:fixed;top:56px;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;--g:min(100vw, 100svh)}
-.row{display:flex;gap:6px;min-height:0;min-width:0;flex-basis:0;transition:flex-grow .6s var(--ease)}
-.tile{position:relative;z-index:1;min-width:0;min-height:0;flex-basis:0;border-radius:10px;overflow:hidden;cursor:pointer;padding:0;transition:flex-grow .6s var(--ease)}
+.grid{position:fixed;inset:0;display:flex;flex-direction:column;gap:0;--g:min(100vw, 100svh)}
+.row{display:flex;gap:0;min-height:0;min-width:0;flex-basis:0;transition:flex-grow .6s var(--ease)}
+.tile{position:relative;z-index:1;min-width:0;min-height:0;flex-basis:0;border-radius:0;overflow:hidden;cursor:pointer;padding:0;transition:flex-grow .6s var(--ease)}
 .tile b{display:block;font-weight:500;font-size:calc(var(--g) * .034);white-space:nowrap;transition:font-size .4s var(--ease)}
 .tile span{display:block;font-size:calc(var(--g) * .03);margin-top:4px;white-space:nowrap;opacity:0;transition:opacity .3s}
 .tile.on b{font-size:calc(var(--g) * .05)}
@@ -71,3 +71,15 @@ a{color:inherit;text-decoration:none}
   .row{gap:12px}
   .tile{border-radius:20px}
 }
+
+/* borderless home: nav floats over the grid; text and logo sit bottom-left */
+.nav > *{pointer-events:auto}
+.nav-name{background:rgba(247,246,242,.85);padding:6px 10px;border-radius:8px}
+.shuffle{background:rgba(247,246,242,.85)}
+.burger{background:rgba(247,246,242,.85);border-radius:8px}
+.tile .txt{top:auto;bottom:calc(var(--g) * .024)}
+.tile.on .txt{right:auto}
+.tile img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.9;filter:none;padding:6%;box-sizing:border-box;transition:opacity .5s}
+.tile .txt img.mark{position:static;display:block;inset:auto;width:calc(var(--g) * .06);height:auto;max-height:none;opacity:1;filter:none;margin-bottom:calc(var(--g) * .012);transition:width .6s var(--ease)}
+.tile.on .txt img.mark{width:calc(var(--g) * .11)}
+@media (min-width:2560px){.grid{top:0;left:0;right:0;bottom:0;gap:0}.row{gap:0}.tile{border-radius:0}}

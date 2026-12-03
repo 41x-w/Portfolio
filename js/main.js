@@ -47,8 +47,8 @@
         t.base = 0.7 + Math.random() * 1.1; t.style.flexGrow = t.base; t.row = r; t.work = w;
         const [bg, fg] = pal(w.category);
         t.style.background = bg; t.style.color = fg;
-        t.innerHTML = `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>` +
-          (/\.svg$/i.test(w.cover || '') ? `<img class="mark" src="${w.cover}" alt="">` : '');
+        const mk = /\.svg$/i.test(w.cover || '') ? `<img class="mark" src="${w.cover}" alt="">` : '';
+        t.innerHTML = (w.tileImage ? `<img class="bg" src="${w.tileImage}" alt="">` : '') + `<div class="txt">${mk}<b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
         t.onpointerenter = (e) => e.pointerType === 'mouse' && focus(t);
         t.onclick = () => (isTouch && !t.classList.contains('on') ? focus(t) : openWork(w));
         r.appendChild(t); tiles.push(t);
