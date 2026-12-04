@@ -33,8 +33,12 @@
   /* grid: rows of random-sized tiles; the focused tile grows, the rest squeeze */
   function buildGrid() {
     const grid = $('#grid'), list = works.slice().sort(() => Math.random() - 0.5);
-    // the newest work (first in works.json) is always on screen; both layouts show at most 12 tiles
-    const ni = list.indexOf(works[0]); if (ni >= 12) [list[ni], list[0]] = [list[0], list[ni]];
+    // both layouts show at most 12 tiles
+    // real works always come first so they are never pushed off screen by demo placeholders
+    const isDemo = (w) => /\/images\/demo\//.test(w.cover || '');
+    list.sort((a, b) => isDemo(a) - isDemo(b));
+    const real = list.filter((w) => !isDemo(w)).sort(() => Math.random() - 0.5);
+    list.splice(0, real.length, ...real);
     grid.innerHTML = '';
     const rows = [], tiles = [];
     const counts = portrait.matches ? phoneRows(list.length) : desktopRows(Math.min(list.length, 12));
@@ -47,8 +51,12 @@
         t.base = 0.7 + Math.random() * 1.1; t.style.flexGrow = t.base; t.row = r; t.work = w;
         const [bg, fg] = pal(w.category);
         t.style.background = '#FFFFFF'; t.style.color = fg;
-        const mk = /\.svg$/i.test(w.cover || '') ? `<img class="mark" src="${w.cover}" alt="">` : '';
-        t.innerHTML = (w.tileImage ? `<img class="bg${/\.(jpe?g|png|webp)$/i.test(w.tileImage) ? ' photo' : ''}" src="${w.tileImage}" alt="">` : '') + `<div class="txt">${mk}<b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
+        // preview: a cut-out (transparent PNG / SVG) floats on white in its own shape; a photo fills the tile
+        const cut = w.cutout || (/\.svg$/i.test(w.cover || '') ? w.cover : '');
+        const pic = cut || w.tileImage || w.cover;
+        if (pic && !cut) t.classList.add('has-photo');
+        t.innerHTML = (pic ? `<img class="${cut ? 'cut' : 'pic'}" src="${pic}" alt="" loading="lazy">` : '') +
+          `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
         t.onpointerenter = (e) => e.pointerType === 'mouse' && focus(t);
         t.onclick = () => (isTouch && !t.classList.contains('on') ? focus(t) : openWork(w));
         r.appendChild(t); tiles.push(t);

@@ -55,7 +55,8 @@
         "/images/works/moonsave/05-campaign.jpg"
       ],
       "tileImage": "/images/works/moonsave/cover.jpg",
-      "stack": true
+      "stack": true,
+      "cutout": "/images/works/moonsave/cutout.png"
     },
     {
       "title": "海鮮水產 Logo",
@@ -73,7 +74,8 @@
         "/images/works/seafood-logo/mono.svg",
         "/images/works/seafood-logo/dark.svg"
       ],
-      "tileImage": "/images/works/seafood-logo/construction.svg"
+      "tileImage": "/images/works/seafood-logo/construction.svg",
+      "cutout": "/images/works/seafood-logo/logo.svg"
     },
     {
       "title": "Velvet Hour",
