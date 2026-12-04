@@ -12,6 +12,45 @@
   const EXTRA = [['#EAF3DE', '#27500A'], ['#FAEEDA', '#633806'], ['#E1F5EE', '#085041']];
   const pal = (id) => PAL[id] || EXTRA[Math.abs([...id].reduce((a, c) => a + c.charCodeAt(0), 0)) % EXTRA.length];
   const catZh = (id) => (cats.find((c) => c.id === id) || {}).nameZh || id;
+  const catEn = (id) => (cats.find((c) => c.id === id) || {}).name || id;
+
+  /* book mode (book.html): every tile is a figure plate from an anatomy book.
+     Each load picks at random between a figure, a figure with its caption set beside it, or text only. */
+  const BOOK = document.body.classList.contains('book');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const esc = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  function lens(src, [x, y], cls) {
+    return `<i class="spot" style="left:${x}%;top:${y}%"></i>` +
+      `<div class="lens ${cls}"><img src="${src}" alt="" style="--x:${x}%;--y:${y}%"></div>`;
+  }
+  function plate(w) {
+    const demo = /\/images\/demo\//.test(w.cover || '');
+    const text = w.note || w.description || '';
+    const mode = Math.random() < (demo ? 0.3 : 0.12) && text ? 'text' : pick(['fig', 'fig', 'cap']);
+    const head = `<div class="txt"><b>${catZh(w.category)}</b><span>${esc(w.title)}${w.year ? ' · ' + w.year : ''}</span></div>`;
+    if (mode === 'text')
+      return {cls: 'p-text', html: `<div class="body"><div class="note"><small>${esc(catEn(w.category))}</small><p>${esc(text)}</p></div></div>` + head};
+    const side = pick(['left', 'right']), tilt = rnd(-6, 6).toFixed(1);
+    let fig;
+    if (w.screens && w.screens.length) {            // UI work: phones at different angles + mascot
+      const [a, b] = w.screens;
+      fig = `<div class="phones">` +
+        (b ? `<div class="phone back" style="--r:${(+tilt + 9).toFixed(1)}deg"><img src="${b}" alt=""></div>` : '') +
+        `<div class="phone" style="--r:${tilt}deg"><img src="${a}" alt="">${lens(a, w.lens || [50, 30], 'l-phone')}</div>` +
+        (w.cutout ? `<img class="buddy" src="${w.cutout}" alt="">` : '') + `</div>`;
+    } else if (w.views && w.views.length) {         // logo: main mark + the same mark seen as construction / mono / reverse
+      const main = w.cutout || w.cover;
+      fig = `<div class="views">` +
+        `<div class="mainv" style="--r:${tilt}deg"><img src="${main}" alt="">${lens(main, w.lens || [50, 50], 'l-logo')}</div>` +
+        w.views.slice(0, 3).map((v, i) => `<img class="v v${i}" src="${v}" alt="" style="--r:${rnd(-14, 14).toFixed(1)}deg">`).join('') + `</div>`;
+    } else {                                         // photo: a mounted print with a magnified detail
+      const src = w.tileImage || w.cover;
+      fig = `<div class="print" style="--r:${tilt}deg"><img src="${src}" alt="">${Math.random() < 0.6 ? lens(src, [rnd(35, 65), rnd(25, 55)].map(Math.round), 'l-print') : ''}</div>`;
+    }
+    const cap = mode === 'cap' && text ? `<p class="cap">${esc(text)}</p>` : '';
+    return {cls: `p-fig ${cap ? 'has-cap cap-' + side : ''}`, html: `<div class="body"><div class="fig">${fig}</div>${cap}</div>` + head};
+  }
 
   const portrait = matchMedia('(orientation: portrait)');
   // desktop: same rows as the demo (3, 4, 2, 3 …)
@@ -51,12 +90,16 @@
         t.base = 0.7 + Math.random() * 1.1; t.style.flexGrow = t.base; t.row = r; t.work = w;
         const [bg, fg] = pal(w.category);
         t.style.background = '#FFFFFF'; t.style.color = fg;
-        // preview: a cut-out (transparent PNG / SVG) floats on white in its own shape; a photo fills the tile
-        const cut = w.cutout || (/\.svg$/i.test(w.cover || '') ? w.cover : '');
-        const pic = cut || w.tileImage || w.cover;
-        if (pic && !cut) t.classList.add('has-photo');
-        t.innerHTML = (pic ? `<img class="${cut ? 'cut' : 'pic'}" src="${pic}" alt="" loading="lazy">` : '') +
-          `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
+        if (BOOK) {
+          const p = plate(w); t.className += ' ' + p.cls; t.innerHTML = p.html;
+        } else {
+          // preview: a cut-out (transparent PNG / SVG) floats on white in its own shape; a photo fills the tile
+          const cut = w.cutout || (/\.svg$/i.test(w.cover || '') ? w.cover : '');
+          const pic = cut || w.tileImage || w.cover;
+          if (pic && !cut) t.classList.add('has-photo');
+          t.innerHTML = (pic ? `<img class="${cut ? 'cut' : 'pic'}" src="${pic}" alt="" loading="lazy">` : '') +
+            `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
+        }
         t.onpointerenter = (e) => e.pointerType === 'mouse' && focus(t);
         t.onclick = () => (isTouch && !t.classList.contains('on') ? focus(t) : openWork(w));
         r.appendChild(t); tiles.push(t);
@@ -69,6 +112,10 @@
         t.style.flexGrow = !f ? t.base : t === f ? t.base * 4 : t.row === f.row ? t.base * 0.6 : t.base;
       });
       rows.forEach((r) => (r.style.flexGrow = !f ? r.base : r === f.row ? r.base * 3.2 : r.base * 0.55));
+      if (BOOK) {
+        $('#pageTitle').textContent = f ? f.work.title : '設計解剖 Design Anatomy';
+        $('#pageCap').textContent = f ? `From ${catEn(f.work.category)} · ${catZh(f.work.category)}` : 'From every discipline · 所有範疇';
+      }
     }
     grid.onpointerleave = (e) => e.pointerType === 'mouse' && focus(null);
     focusWork = (w) => focus(tiles.find((t) => t.work === w) || null);

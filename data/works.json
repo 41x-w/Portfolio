@@ -56,7 +56,17 @@
       ],
       "tileImage": "/images/works/moonsave/cover.jpg",
       "stack": true,
-      "cutout": "/images/works/moonsave/cutout.png"
+      "cutout": "/images/works/moonsave/cutout.png",
+      "screens": [
+        "/images/works/moonsave/screen-home.jpg",
+        "/images/works/moonsave/screen-jar.jpg",
+        "/images/works/moonsave/screen-full.jpg"
+      ],
+      "note": "月光族最怕被責備。超支、帳單呢啲壞消息，交俾阿朗用陪伴語氣講；好消息就用慶祝姿勢放大。",
+      "lens": [
+        50,
+        30
+      ]
     },
     {
       "title": "海鮮水產 Logo",
@@ -75,7 +85,17 @@
         "/images/works/seafood-logo/dark.svg"
       ],
       "tileImage": "/images/works/seafood-logo/construction.svg",
-      "cutout": "/images/works/seafood-logo/logo.svg"
+      "cutout": "/images/works/seafood-logo/logo.svg",
+      "views": [
+        "/images/works/seafood-logo/construction.svg",
+        "/images/works/seafood-logo/mono.svg",
+        "/images/works/seafood-logo/dark.svg"
+      ],
+      "note": "蝦身沿主圓逐節收窄，觸鬚沿外圍 1.618 倍遞增嘅圓；魚身係兩個圓嘅交集。",
+      "lens": [
+        44,
+        52
+      ]
     },
     {
       "title": "Velvet Hour",

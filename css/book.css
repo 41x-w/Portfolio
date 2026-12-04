@@ -1,0 +1,83 @@
+/* Book mode: the home page reads like one page of an anatomy book.
+   One sheet of paper with a heading, figure plates without borders, dashed magnifier circles, small captions. */
+.book{--paper:#F8F7F3;--ink:#3A3A38;--soft:#8C8B86;background:#E9E8E3}
+.book .grid{top:76px;bottom:52px;left:max(16px,2.4vw);right:max(16px,2.4vw);gap:0;background:var(--paper);border:1px solid #D7D6D0;border-radius:18px;overflow:hidden}
+.book .row{gap:0}
+.book .tile{background:transparent!important;container:plate/size;overflow:hidden}
+.book .tile.on{overflow:hidden}
+.book .nav-name,.book .shuffle,.book .burger{background:transparent}
+.page-title{position:fixed;top:0;left:0;right:0;height:76px;display:flex;align-items:center;justify-content:center;margin:0;font-size:clamp(20px,2.4vw,40px);font-weight:600;color:var(--ink);letter-spacing:.01em;pointer-events:none;z-index:40;padding:0 180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-cap{position:fixed;bottom:0;left:0;right:0;height:52px;margin:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,1.3vw,22px);font-weight:600;color:var(--ink);pointer-events:none}
+
+/* each plate is a column: body (figure + side caption) on top, label underneath, so nothing can overlap */
+.book .tile{display:flex;flex-direction:column;padding:min(5cqh,28px) min(5cqw,32px) min(4cqh,22px)}
+.book .tile.on{box-shadow:none}
+.book .body{position:relative;flex:1;min-height:0;display:flex;gap:4cqw;align-items:stretch}
+.book .cap-left .body{flex-direction:row-reverse}
+.book .tile .txt{position:static;flex:none;margin-top:8px;text-shadow:none}
+.book .tile.on .txt span{margin-top:2px}
+.book .tile b{font-size:clamp(12px,min(7cqw,9cqh),30px);font-weight:600}
+.book .tile span{font-size:clamp(11px,min(4.4cqw,6cqh),18px);color:var(--soft)}
+
+/* figure area */
+.book .fig{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;container:fig/size}
+/* squeezed plates: prints turn into a full-width strip; plates with almost no room show only their label */
+@container fig (max-height:170px){.book .print{aspect-ratio:auto;width:100%;height:100%}.book .print{transform:none!important}}
+@container fig (max-height:48px){.book .fig > *{visibility:hidden}}
+@container fig (max-width:48px){.book .fig > *{visibility:hidden}}
+.book .cap{flex:0 0 34%;align-self:flex-start;margin:0;font-size:clamp(10px,min(3.4cqw,4.6cqh),17px);line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+@container plate (max-width:300px){.book .cap{display:none}}
+
+/* text-only plate */
+.book .note{flex:1;min-height:0;overflow:hidden}
+@container plate (max-height:150px){.book .note p{-webkit-line-clamp:2}}
+@container plate (max-height:105px){.book .note{display:none}}
+.book .note small{display:block;font-size:clamp(10px,min(3.6cqw,5cqh),15px);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-bottom:1.2em}
+.book .note p{margin:0;font-size:clamp(12px,min(5cqw,7cqh),26px);line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+
+/* everything sits at a slight angle and straightens when the plate is opened up */
+.book .fig > *{transition:transform .9s var(--ease)}
+.book .print,.book .mainv,.book .phone{transform:rotate(var(--r,0deg))}
+.book .tile.on .print,.book .tile.on .mainv{transform:none}
+
+/* photo print */
+.book .print{position:relative;height:100%;aspect-ratio:4/5;max-width:100%}
+.book .print > img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* logo: main mark + other angles of the same mark */
+.book .views{position:relative;height:100%;width:100%;display:flex;align-items:center;justify-content:center}
+.book .mainv{position:relative;height:min(100%,80cqw);aspect-ratio:1}
+.book .mainv > img{width:100%;height:100%;object-fit:contain;display:block}
+.book .v{position:absolute;width:22cqmin;height:22cqmin;object-fit:contain;opacity:0;transform:rotate(var(--r)) scale(.6);transition:opacity .5s,transform .9s var(--ease)}
+.book .v0{left:0;top:0}.book .v1{right:0;top:4%}.book .v2{right:4%;bottom:0}
+@container fig (min-width:300px) and (min-height:200px){.book .v{opacity:1;transform:rotate(var(--r))}}
+
+/* UI: phones at two angles, mascot beside */
+.book .phones{position:relative;height:100%;display:flex;align-items:center;justify-content:center;aspect-ratio:1.1;max-width:100%}
+.book .phone{position:relative;height:100%;aspect-ratio:9/19.6;border:max(3px,1.1cqmin) solid #1B1B1E;border-radius:max(10px,5cqmin);background:#1B1B1E;overflow:visible}
+.book .phone > img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:max(7px,3.9cqmin);display:block}
+.book .phone.back{position:absolute;left:50%;height:88%;margin-left:4%;opacity:.95}
+.book .phones > .phone:not(.back){margin-right:22%}
+.book .buddy{position:absolute;right:0;bottom:0;height:46%;width:auto;transform:rotate(4deg)}
+.book .tile.on .phone:not(.back){transform:rotate(0)}
+
+/* magnifier: a small dashed circle on the figure and a big dashed circle showing that spot enlarged */
+.book .spot{position:absolute;width:12cqmin;height:12cqmin;margin:-6cqmin 0 0 -6cqmin;border:1.5px dashed var(--soft);border-radius:50%;pointer-events:none}
+.book .lens{position:absolute;width:38cqmin;height:38cqmin;border:1.5px dashed var(--soft);border-radius:50%;overflow:hidden;background:var(--paper);right:-30cqmin;top:-6cqmin;opacity:0;transform:scale(.7);transition:opacity .5s,transform .8s var(--ease)}
+.book .lens img{position:absolute;left:50%;top:50%;width:260%;height:auto;aspect-ratio:var(--ar,1);object-fit:cover;transform:translate(calc(var(--x) * -1),calc(var(--y) * -1))}
+.book .l-print img{--ar:4/5}
+.book .l-phone img{--ar:9/19.6;object-position:top}
+.book .l-phone{right:auto;left:-40cqmin;top:18%}
+.book .l-phone img{width:220%}
+.book .l-logo{right:auto;left:-26cqmin;bottom:-6cqmin;top:auto}
+/* the lens appears when the plate has room for it */
+@container fig (min-width:300px) and (min-height:240px){.book .tile.on .lens{opacity:1;transform:none}}
+.book .spot{opacity:0;transition:opacity .5s}
+@container fig (min-width:300px) and (min-height:240px){.book .tile.on .spot{opacity:1}}
+
+@media (orientation:portrait){
+  .book .grid{top:96px;bottom:44px;left:10px;right:10px}
+  .page-title{top:52px;height:44px;padding:0 16px;font-size:20px}
+  .page-cap{height:44px;font-size:13px}
+}
+@media (min-width:2560px){.page-title{height:152px;font-size:64px}.book .grid{top:152px;bottom:96px}.page-cap{height:96px;font-size:32px}}
