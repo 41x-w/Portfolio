@@ -53,6 +53,8 @@ collections:
                 widget: list
                 required: false
                 field: {name: image, label: 相片, widget: image}
+              - {name: tileImage, label: 格仔背景圖（可留空）, widget: image, required: false}
+              - {name: stack, label: 作品頁大圖一張一行（適合 UI 版面）, widget: boolean, required: false, default: false}
           - name: categories
             label: 分類
             label_singular: 分類

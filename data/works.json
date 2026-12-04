@@ -6,6 +6,11 @@
       "nameZh": "品牌設計"
     },
     {
+      "id": "ui",
+      "name": "UI/UX",
+      "nameZh": "用戶介面設計"
+    },
+    {
       "id": "fashion",
       "name": "Fashion",
       "nameZh": "時裝攝影"
@@ -32,6 +37,26 @@
     }
   ],
   "works": [
+    {
+      "title": "月儲 MoonSave 理財 App",
+      "category": "ui",
+      "year": "2026",
+      "role": "UI/UX design, mascot, brand system",
+      "client": "虛構品牌概念作品",
+      "description": "幫「月光族」由每月出糧先儲起一啲嘅理財 App。吉祥物阿朗用陪伴語氣講壞消息、用慶祝姿勢放大好消息；13 個手機畫面由開戶、出糧自動儲、月尾安全線，到第一個滿月同滿月先投。整套用午夜藍、月光米同金幣金，配月相進度表示預算用咗幾多。",
+      "cover": "/images/works/moonsave/cover.jpg",
+      "loop": "",
+      "video": "",
+      "images": [
+        "/images/works/moonsave/01-screens.jpg",
+        "/images/works/moonsave/02-flow.jpg",
+        "/images/works/moonsave/03-mascot-states.jpg",
+        "/images/works/moonsave/04-assets.jpg",
+        "/images/works/moonsave/05-campaign.jpg"
+      ],
+      "tileImage": "/images/works/moonsave/cover.jpg",
+      "stack": true
+    },
     {
       "title": "海鮮水產 Logo",
       "category": "brand",

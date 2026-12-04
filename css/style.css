@@ -59,6 +59,7 @@ a{color:inherit;text-decoration:none}
 .overlay p{color:var(--mute);line-height:1.6;margin-bottom:32px}
 .overlay img{width:100%;border-radius:10px;display:block}
 .gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.gal.stack{grid-template-columns:1fr;gap:24px}
 .gal img[src$=".svg"]{background:#fff;border:1px solid var(--line)}
 .tile img.mark{inset:auto;right:6%;bottom:6%;width:46%;height:auto;max-height:72%;object-fit:contain;opacity:1;filter:none;transition:width .6s var(--ease)}
 .tile.on img.mark{width:58%}
@@ -80,6 +81,10 @@ a{color:inherit;text-decoration:none}
 .tile .txt{top:auto;bottom:calc(var(--g) * .024)}
 .tile.on .txt{right:auto}
 .tile img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.9;filter:none;padding:6%;box-sizing:border-box;transition:opacity .5s}
+.tile img.bg.photo{object-fit:cover;padding:0;opacity:0;transform:scale(1.04);transition:opacity .5s,transform .8s var(--ease)}
+.tile.on img.bg.photo{opacity:1;transform:none}
+.tile .txt{z-index:2}
+.tile.on:has(img.photo) .txt{color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .tile .txt img.mark{position:static;display:block;inset:auto;width:calc(var(--g) * .06);height:auto;max-height:none;opacity:1;filter:none;margin-bottom:calc(var(--g) * .012);transition:width .6s var(--ease)}
 .tile.on .txt img.mark{width:calc(var(--g) * .11)}
 @media (min-width:2560px){.grid{top:0;left:0;right:0;bottom:0;gap:0}.row{gap:0}.tile{border-radius:0}}

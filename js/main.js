@@ -8,7 +8,7 @@
     : `<img src="${src}" alt="" loading="lazy">`;
   let works = [], cats = [], focusWork = () => {};
   // pastel fill + dark text of the same hue, per category
-  const PAL = {fashion: ['#FBEAF0', '#72243E'], portrait: ['#F1EFE8', '#444441'], interaction: ['#EEEDFE', '#3C3489'], motion: ['#FAECE7', '#712B13'], graphic: ['#E6F1FB', '#0C447C'], brand: ['#E1F5EE', '#085041']};
+  const PAL = {fashion: ['#FBEAF0', '#72243E'], portrait: ['#F1EFE8', '#444441'], interaction: ['#EEEDFE', '#3C3489'], motion: ['#FAECE7', '#712B13'], graphic: ['#E6F1FB', '#0C447C'], brand: ['#E1F5EE', '#085041'], ui: ['#F6EFD9', '#1A2148']};
   const EXTRA = [['#EAF3DE', '#27500A'], ['#FAEEDA', '#633806'], ['#E1F5EE', '#085041']];
   const pal = (id) => PAL[id] || EXTRA[Math.abs([...id].reduce((a, c) => a + c.charCodeAt(0), 0)) % EXTRA.length];
   const catZh = (id) => (cats.find((c) => c.id === id) || {}).nameZh || id;
@@ -33,11 +33,11 @@
   /* grid: rows of random-sized tiles; the focused tile grows, the rest squeeze */
   function buildGrid() {
     const grid = $('#grid'), list = works.slice().sort(() => Math.random() - 0.5);
-    // the newest work (first in works.json) is always on screen, even when the phone shows only 12
+    // the newest work (first in works.json) is always on screen; both layouts show at most 12 tiles
     const ni = list.indexOf(works[0]); if (ni >= 12) [list[ni], list[0]] = [list[0], list[ni]];
     grid.innerHTML = '';
     const rows = [], tiles = [];
-    const counts = portrait.matches ? phoneRows(list.length) : desktopRows(list.length);
+    const counts = portrait.matches ? phoneRows(list.length) : desktopRows(Math.min(list.length, 12));
     let k = 0;
     for (const n of counts) {
       const r = document.createElement('div'); r.className = 'row';
@@ -48,7 +48,7 @@
         const [bg, fg] = pal(w.category);
         t.style.background = '#FFFFFF'; t.style.color = fg;
         const mk = /\.svg$/i.test(w.cover || '') ? `<img class="mark" src="${w.cover}" alt="">` : '';
-        t.innerHTML = (w.tileImage ? `<img class="bg" src="${w.tileImage}" alt="">` : '') + `<div class="txt">${mk}<b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
+        t.innerHTML = (w.tileImage ? `<img class="bg${/\.(jpe?g|png|webp)$/i.test(w.tileImage) ? ' photo' : ''}" src="${w.tileImage}" alt="">` : '') + `<div class="txt">${mk}<b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
         t.onpointerenter = (e) => e.pointerType === 'mouse' && focus(t);
         t.onclick = () => (isTouch && !t.classList.contains('on') ? focus(t) : openWork(w));
         r.appendChild(t); tiles.push(t);
@@ -88,7 +88,7 @@
   const ov = $('#overlay');
   function openWork(w) {
     $('#overlayInner').innerHTML = `<h2>${w.title}</h2><p>${[catZh(w.category), w.year, w.role].filter(Boolean).join(' · ')}<br>${w.description || ''}</p>` +
-      '<div class="gal">' + (w.images && w.images.length ? w.images : [w.cover]).map((s) => `<img src="${s}" alt="${w.title}" loading="lazy">`).join('') + '</div>';
+      '<div class="gal' + (w.stack ? ' stack' : '') + '">' + (w.images && w.images.length ? w.images : [w.cover]).map((s) => `<img src="${s}" alt="${w.title}" loading="lazy">`).join('') + '</div>';
     ov.classList.add('open'); ov.scrollTop = 0;
   }
   const closeWork = () => ov.classList.remove('open');
