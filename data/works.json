@@ -34,6 +34,11 @@
       "id": "graphic",
       "name": "Graphic",
       "nameZh": "平面設計"
+    },
+    {
+      "id": "retouch",
+      "name": "Photo Retouch",
+      "nameZh": "修圖"
     }
   ],
   "works": [
@@ -95,6 +100,27 @@
       "lens": [
         44,
         52
+      ]
+    },
+    {
+      "title": "Photo Retouch",
+      "category": "retouch",
+      "year": "2026",
+      "role": "Retouching · colour grading",
+      "description": "左右拖動中間條線，比較修圖前後：膚色、光暗、雜色同瑕疵處理。",
+      "cover": "/images/works/retouch/after-1.jpg",
+      "images": [],
+      "pairs": [
+        {
+          "before": "/images/works/retouch/before-1.jpg",
+          "after": "/images/works/retouch/after-1.jpg",
+          "note": "示範：之後換成你嘅原相同修好嘅相。"
+        },
+        {
+          "before": "/images/works/retouch/before-2.jpg",
+          "after": "/images/works/retouch/after-2.jpg",
+          "note": "示範：之後換成你嘅原相同修好嘅相。"
+        }
       ]
     },
     {

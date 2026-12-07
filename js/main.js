@@ -46,6 +46,10 @@
         w.views.slice(0, 3).map((v, i) => `<img class="v v${i}" src="${v}" alt="" style="--r:${rnd(-14, 14).toFixed(1)}deg">`).join('') + `</div>`;
     } else {                                         // photo: a mounted print with a magnified detail
       const src = w.tileImage || w.cover;
+      if (w.pairs && w.pairs.length) {
+        const p = w.pairs[0];
+        fig = `<div class="print ba-tile" style="--r:${tilt}deg"><img src="${p.after}" alt=""><img class="ba-before" src="${p.before}" alt=""><i class="ba-bar"></i></div>`;
+      } else
       fig = `<div class="print" style="--r:${tilt}deg"><img src="${src}" alt="">${Math.random() < 0.6 ? lens(src, [rnd(35, 65), rnd(25, 55)].map(Math.round), 'l-print') : ''}</div>`;
     }
     const cap = mode === 'cap' && text ? `<p class="cap">${esc(text)}</p>` : '';
@@ -97,6 +101,11 @@
           const cut = w.cutout || (/\.svg$/i.test(w.cover || '') ? w.cover : '');
           const pic = cut || w.tileImage || w.cover;
           if (pic && !cut) t.classList.add('has-photo');
+          if (w.pairs && w.pairs.length) {
+            const p = w.pairs[0]; t.classList.add('has-photo', 'ba-tile');
+            t.innerHTML = `<img class="pic" src="${p.after}" alt=""><img class="pic ba-before" src="${p.before}" alt=""><i class="ba-bar"></i>` +
+              `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
+          } else
           t.innerHTML = (pic ? `<img class="${cut ? 'cut' : 'pic'}" src="${pic}" alt="" loading="lazy">` : '') +
             `<div class="txt"><b>${catZh(w.category)}</b><span>${w.title}${w.year ? ' · ' + w.year : ''}</span></div>`;
         }
@@ -141,9 +150,37 @@
 
   /* work page */
   const ov = $('#overlay');
+  /* Before / after slider (Photo Retouch).
+     Drag sideways anywhere on the photo (mouse or finger); vertical swipes still scroll the page.
+     Arrow keys move it 5% when focused. */
+  function baHTML(p, alt) {
+    return `<figure class="ba-item"><div class="ba" role="slider" tabindex="0" aria-label="Before / after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="--p:50%">` +
+      `<img class="ba-after" src="${p.after}" alt="${alt} after" loading="lazy">` +
+      `<img class="ba-before" src="${p.before}" alt="${alt} before" loading="lazy">` +
+      `<span class="ba-tag l">Before</span><span class="ba-tag r">After</span><i class="ba-bar"><b></b></i></div>` +
+      (p.note ? `<figcaption>${p.note}</figcaption>` : '') + `</figure>`;
+  }
+  function initBA(el) {
+    const set = (v) => { v = Math.max(0, Math.min(100, v)); el.style.setProperty('--p', v + '%'); el.setAttribute('aria-valuenow', Math.round(v)); };
+    const at = (e) => { const r = el.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+    let drag = false;
+    el.addEventListener('pointerdown', (e) => { drag = true; el.setPointerCapture(e.pointerId); el.classList.add('drag'); at(e); });
+    el.addEventListener('pointermove', (e) => { if (drag) at(e); });
+    const end = () => { drag = false; el.classList.remove('drag'); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('keydown', (e) => {
+      const v = parseFloat(el.style.getPropertyValue('--p'));
+      if (e.key === 'ArrowLeft') { set(v - 5); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { set(v + 5); e.preventDefault(); }
+    });
+  }
+
   function openWork(w) {
     $('#overlayInner').innerHTML = `<h2>${w.title}</h2><p>${[catZh(w.category), w.year, w.role].filter(Boolean).join(' · ')}<br>${w.description || ''}</p>` +
-      '<div class="gal' + (w.stack ? ' stack' : '') + '">' + (w.images && w.images.length ? w.images : [w.cover]).map((s) => `<img src="${s}" alt="${w.title}" loading="lazy">`).join('') + '</div>';
+      (w.pairs && w.pairs.length ? '<div class="ba-list">' + w.pairs.map((p) => baHTML(p, w.title)).join('') + '</div>' : '') +
+      ((w.images && w.images.length) || !(w.pairs && w.pairs.length) ?
+        '<div class="gal' + (w.stack ? ' stack' : '') + '">' + (w.images && w.images.length ? w.images : [w.cover]).map((s) => `<img src="${s}" alt="${w.title}" loading="lazy">`).join('') + '</div>' : '');
+    $('#overlayInner').querySelectorAll('.ba').forEach(initBA);
     ov.classList.add('open'); ov.scrollTop = 0;
   }
   const closeWork = () => ov.classList.remove('open');

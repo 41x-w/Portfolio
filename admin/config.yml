@@ -54,6 +54,14 @@ collections:
                 required: false
                 field: {name: image, label: 相片, widget: image}
               - {name: tileImage, label: 格仔背景圖（可留空）, widget: image, required: false}
+              - name: pairs
+                label: 修圖前後對比（Photo Retouch 用，可留空）
+                widget: list
+                required: false
+                fields:
+                  - {name: before, label: 修圖前, widget: image}
+                  - {name: after, label: 修圖後, widget: image}
+                  - {name: note, label: 說明（例如：去斑、調膚色）, widget: string, required: false}
               - {name: cutout, label: 去背 PNG（透明背景，首頁會照形狀顯示，唔會變方格；可留空）, widget: image, required: false}
               - {name: stack, label: 作品頁大圖一張一行（適合 UI 版面）, widget: boolean, required: false, default: false}
           - name: categories
